@@ -85,6 +85,11 @@ class SSH2
     public const READ_REGEX = 2;
     public const READ_NEXT = 3;
 
+    // Channel constants
+    public const CHANNEL_EXEC = 1;
+    public const CHANNEL_SHELL = 2;
+    public const CHANNEL_SUBSYSTEM = 3;
+
     /**
      * The phpseclib 4 object calls are passed through to
      *
@@ -213,7 +218,11 @@ class SSH2
             }
             $result = $this->ssh->exec($command, $callback);
         } catch (InvalidStateException $e) {
-            // phpseclib 3 returns false when exec() is called before login() or after the connection was closed
+            // phpseclib 3 returns false when exec() is called before login() or after the connection was closed but
+            // throws an exception for everything else (eg. the channel already being open)
+            if ($this->ssh->isAuthenticated()) {
+                throw $this->convertException($e);
+            }
             $this->logError($e);
             return false;
         } catch (\Throwable $e) {
@@ -221,6 +230,36 @@ class SSH2
         }
         // phpseclib 4 returns null when a callback is used; phpseclib 3 returns true
         return $result ?? true;
+    }
+
+    /**
+     * Creates an interactive shell
+     *
+     * phpseclib 4 returns nothing whereas phpseclib 3 returns true
+     */
+    public function openShell(): bool
+    {
+        try {
+            $this->ssh->openShell();
+        } catch (\Throwable $e) {
+            throw $this->convertException($e);
+        }
+        return true;
+    }
+
+    /**
+     * Closes a subsystem
+     *
+     * phpseclib 4 returns nothing whereas phpseclib 3 returns true
+     */
+    public function stopSubsystem(): bool
+    {
+        try {
+            $this->ssh->stopSubsystem();
+        } catch (\Throwable $e) {
+            throw $this->convertException($e);
+        }
+        return true;
     }
 
     /**
