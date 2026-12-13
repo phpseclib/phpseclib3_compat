@@ -95,9 +95,7 @@ abstract class EC extends AsymmetricKey
 
     public static function __callStatic(string $name, array $args): mixed
     {
-        if (substr($name, 0, 4) == 'load' && ($args[1] ?? false) === false) {
-            $args[1] = null;
-        }
+        static::prepareLoadArgs($name, $args);
         static::checkStaticCall($name, $args);
         try {
             $result = (static::newClass())::$name(...$args);

@@ -15,6 +15,7 @@ namespace phpseclib3\Crypt\Common;
 
 use phpseclib3\Crypt\Hash;
 use phpseclib3\Exception\NoKeyLoadedException;
+use phpseclib3\Math\BigInteger;
 
 /**
  * Base Class for all asymmetric cipher classes
@@ -98,6 +99,30 @@ abstract class AsymmetricKey
     protected static function newClass(): string
     {
         return 'phpseclib4' . substr(static::class, strlen('phpseclib3'));
+    }
+
+    /**
+     * Converts the arguments of v3's load*() methods to v4's
+     *
+     * v3 accepted false as "no password", which v4 doesn't, and the arrays the Raw format takes held phpseclib 3
+     * BigIntegers. The *Format() methods take the format first, so the key and the password come after it.
+     */
+    protected static function prepareLoadArgs(string $name, array &$args): void
+    {
+        if (!str_starts_with($name, 'load')) {
+            return;
+        }
+        $key = str_ends_with($name, 'Format') ? 1 : 0;
+        if (is_array($args[$key] ?? null)) {
+            array_walk_recursive($args[$key], function (&$value) {
+                if ($value instanceof BigInteger) {
+                    $value = $value->toNew();
+                }
+            });
+        }
+        if (($args[$key + 1] ?? null) === false) {
+            $args[$key + 1] = null;
+        }
     }
 
     /**

@@ -61,7 +61,6 @@ use phpseclib3\Crypt\RSA\{PrivateKey, PublicKey};
 use phpseclib3\Exception\UnsupportedFormatException;
 use phpseclib4\Crypt\{Hash as Hash2, RSA as RSA2};
 use phpseclib4\Exception\KeyConstraintException;
-use phpseclib4\Math\BigInteger as NewBigInteger;
 
 /**
  * Pure-PHP PKCS#1 compliant implementation of RSA.
@@ -217,12 +216,7 @@ abstract class RSA extends AsymmetricKey
 
     public static function __callStatic(string $name, array $args): mixed
     {
-        if (substr($name, 0, 4) == 'load' && ($args[1] ?? false) === false) {
-            if (is_array($args[0])) {
-                $args[0] = array_map(fn ($x) => new NewBigInteger((string) $x), $args[0]);
-            }
-            $args[1] = null;
-        }
+        static::prepareLoadArgs($name, $args);
         static::checkStaticCall($name, $args);
         try {
             $result = (static::newClass())::$name(...$args);

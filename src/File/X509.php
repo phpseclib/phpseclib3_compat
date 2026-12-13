@@ -779,51 +779,15 @@ class X509
             return false;
         }
 
-        $components = parse_url($url);
-        if (!isset($components['host'])) {
+        // phpseclib 4 throws an exception for URLs without a host whereas phpseclib 3 returns false
+        if (!isset(parse_url($url)['host'])) {
             return false;
         }
 
-        if ($names = $this->getExtension('id-ce-subjectAltName')) {
-            foreach ($names as $name) {
-                foreach ($name as $key => $value) {
-                    $value = preg_quote($value, '#');
-                    $value = str_replace('\*', '[^.]*', $value);
-                    switch ($key) {
-                        case 'dNSName':
-                            /* From RFC2818 "HTTP over TLS":
-
-                               If a subjectAltName extension of type dNSName is present, that MUST
-                               be used as the identity. Otherwise, the (most specific) Common Name
-                               field in the Subject field of the certificate MUST be used. Although
-                               the use of the Common Name is existing practice, it is deprecated and
-                               Certification Authorities are encouraged to use the dNSName instead. */
-                            if (preg_match('#^' . $value . '$#', $components['host'])) {
-                                return true;
-                            }
-                            break;
-                        case 'iPAddress':
-                            /* From RFC2818 "HTTP over TLS":
-
-                               In some cases, the URI is specified as an IP address rather than a
-                               hostname. In this case, the iPAddress subjectAltName must be present
-                               in the certificate and must exactly match the IP in the URI. */
-                            if (preg_match('#(?:\d{1-3}\.){4}#', $components['host'] . '.') && preg_match('#^' . $value . '$#', $components['host'])) {
-                                return true;
-                            }
-                    }
-                }
-            }
-            return false;
-        }
-
-        if ($value = $this->getDNProp('id-at-commonName')) {
-            $value = preg_quote($value[0], '#');
-            $value = str_replace('\*', '[^.]*', $value);
-            return preg_match('#^' . $value . '$#', $components['host']) ? true : false;
-        }
-
-        return false;
+        // the cert is saved and reloaded, instead of $this->loaded being used, so that changes made since it was
+        // loaded (eg. with setExtension()) are taken into account
+        $cert = $this->saveX509($this->currentCert, self::FORMAT_DER);
+        return $cert !== false && NewX509::load($cert)->validateURL($url);
     }
 
     /**

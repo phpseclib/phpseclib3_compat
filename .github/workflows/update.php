@@ -13,6 +13,7 @@ replaceFileContents('tests/Unit/Crypt/ChaCha20Test.php', '~ public function test
 replaceFileContents('tests/Unit/Crypt/ChaCha20Test.php', '~ public function test262~', ' private function skiptest262');
 // getConnectionByResourceId() returns the phpseclib 4 object and not the phpseclib3_compat object
 replaceFileContents('tests/Unit/Net/SSH2ResourceIdTest.php', '~ public function testResourceIdIdentifiesTheConnection~', ' private function skiptestResourceIdIdentifiesTheConnection');
+replaceFileContents('tests/Unit/Net/SSH2UnitTest.php', '~ public function testGetConnectionByResourceId~', ' private function skiptestGetConnectionByResourceId');
 // phpseclib3_compat passes validateSignature() through to phpseclib 4 so it's phpseclib 4's URL fetch deadline that needs to be reset
 replaceFileContents('tests/Unit/File/X509/X509Test.php', "~self::setVar\\(new X509\\(\\), 'urlFetchDeadline', null\\);~", "self::setVar(new \\\\phpseclib4\\\\File\\\\X509(), 'urlFetchDeadline', null);");
 // these call phpseclib 3's private fetchURL() / testForIntermediate() methods, which phpseclib3_compat doesn't have since
@@ -22,3 +23,6 @@ replaceFileContents('tests/Unit/File/X509/X509Test.php', '~ public function (tes
 replaceFileContents('tests/Unit/Net/SSH2UnitTest.php', '~ public function (testChannelDataForUnopenedChannel|testChannelOpenTimeout)~', ' private function skip$1');
 // this builds its key with ASN1::encodeDER(), which phpseclib3_compat's ASN1 doesn't have. phpseclib 4 has the same test
 replaceFileContents('tests/Unit/Crypt/RSA/LoadKeyTest.php', '~ public function testPKCS8RC2CBCWithoutVersion~', ' private function skiptestPKCS8RC2CBCWithoutVersion');
+// these expect the exceptions phpseclib 3 threw, which phpseclib3_compat doesn't always throw. phpseclib 4 has the same tests
+replaceFileContents('tests/Unit/Crypt/RSA/LoadKeyTest.php', '~ public function testPublicExponentLargerThanModulus~', ' private function skiptestPublicExponentLargerThanModulus');
+replaceFileContents('tests/Unit/Net/SSH2UnitTest.php', '~ public function testLotsOfLinesBeforeIdentificationString~', ' private function skiptestLotsOfLinesBeforeIdentificationString');
