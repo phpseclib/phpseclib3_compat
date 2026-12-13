@@ -8,7 +8,7 @@
  * @author    Jim Wigginton <terrafrost@php.net>
  * @copyright 2026 Jim Wigginton
  * @license   http://www.opensource.org/licenses/mit-license.html  MIT License
- * @link      http://phpseclib.sourceforge.net
+ * @link      https://phpseclib.com/
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use phpseclib4\System\SSH\Agent\Identity as IdentityNew;
  * The methods in this interface would be getPublicKey and sign since those are the
  * methods phpseclib looks for to perform public key authentication.
  *
- * @author  Jim Wigginton <terrafrost@php.net>
+ * @author Jim Wigginton <terrafrost@php.net>
  * @method string getCurve()
  * @method string sign(string $message)
  * @method string toString(string $type, array $options = [])

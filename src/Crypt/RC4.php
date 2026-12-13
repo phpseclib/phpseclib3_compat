@@ -31,7 +31,7 @@
  * @author    Jim Wigginton <terrafrost@php.net>
  * @copyright 2026 Jim Wigginton
  * @license   http://www.opensource.org/licenses/mit-license.html  MIT License
- * @link      http://phpseclib.sourceforge.net
+ * @link      https://phpseclib.com/
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use phpseclib4\Crypt\RC4 as RC4New;
 /**
  * Pure-PHP implementation of RC4.
  *
- * @author  Jim Wigginton <terrafrost@php.net>
+ * @author Jim Wigginton <terrafrost@php.net>
  */
 class RC4 extends StreamCipher
 {

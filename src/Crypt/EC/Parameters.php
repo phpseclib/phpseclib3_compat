@@ -18,7 +18,7 @@ use phpseclib3\Crypt\EC;
 /**
  * EC Parameters
  *
- * @author  Jim Wigginton <terrafrost@php.net>
+ * @author Jim Wigginton <terrafrost@php.net>
  */
 final class Parameters extends EC
 {

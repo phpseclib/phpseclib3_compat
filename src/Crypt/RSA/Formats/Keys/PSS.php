@@ -16,9 +16,9 @@
  * Analogous to "openssl genpkey -algorithm rsa-pss".
  *
  * @author    Jim Wigginton <terrafrost@php.net>
- * @copyright 2015 Jim Wigginton
+ * @copyright 2026 Jim Wigginton
  * @license   http://www.opensource.org/licenses/mit-license.html  MIT License
- * @link      http://phpseclib.sourceforge.net
+ * @link      https://phpseclib.com/
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use phpseclib4\Crypt\RSA\Formats\Keys\PSS as PSSNew;
  * @method static void setPRF(string $algo)
  * @method static void setEncryptionAlgorithm(string $algo)
  * @method static void setEncryptionScheme(string $algo)
- * @author  Jim Wigginton <terrafrost@php.net>
+ * @author Jim Wigginton <terrafrost@php.net>
  */
 abstract class PSS
 {

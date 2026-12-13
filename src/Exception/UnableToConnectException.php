@@ -16,7 +16,7 @@ namespace phpseclib3\Exception;
 /**
  * UnableToConnectException
  *
- * @author  Jim Wigginton <terrafrost@php.net>
+ * @author Jim Wigginton <terrafrost@php.net>
  */
 class UnableToConnectException extends \RuntimeException
 {

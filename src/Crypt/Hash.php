@@ -22,11 +22,9 @@
  * </code>
  *
  * @author    Jim Wigginton <terrafrost@php.net>
- * @copyright 2015 Jim Wigginton
- * @author    Andreas Fischer <bantu@phpbb.com>
- * @copyright 2015 Andreas Fischer
+ * @copyright 2026 Jim Wigginton
  * @license   http://www.opensource.org/licenses/mit-license.html  MIT License
- * @link      http://phpseclib.sourceforge.net
+ * @link      https://phpseclib.com/
  */
 
 declare(strict_types=1);
@@ -42,7 +40,6 @@ use phpseclib4\Exception\UnexpectedValueException;
  * ?string, whereas in phpseclib 3 it accepted string|false.
  *
  * @author Jim Wigginton <terrafrost@php.net>
- * @author Andreas Fischer <bantu@phpbb.com>
  * @method int getLength()
  * @method int getLengthInBytes()
  * @method int getBlockLength()

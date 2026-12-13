@@ -16,7 +16,7 @@ namespace phpseclib3\Exception;
 /**
  * InconsistentSetupException
  *
- * @author  Jim Wigginton <terrafrost@php.net>
+ * @author Jim Wigginton <terrafrost@php.net>
  */
 class InconsistentSetupException extends \RuntimeException
 {

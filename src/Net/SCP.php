@@ -25,7 +25,7 @@
  * @author    Jim Wigginton <terrafrost@php.net>
  * @copyright 2026 Jim Wigginton
  * @license   http://www.opensource.org/licenses/mit-license.html  MIT License
- * @link      http://phpseclib.sourceforge.net
+ * @link      https://phpseclib.com/
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use phpseclib4\Net\SSH2 as SSH2New;
  * phpseclib 4 throws exceptions where phpseclib 3 returns false so, unlike phpseclib 4's SCP, failures are
  * reported through false return values and getSCPErrors() / getLastSCPError(), like they were in phpseclib 3
  *
- * @author  Jim Wigginton <terrafrost@php.net>
+ * @author Jim Wigginton <terrafrost@php.net>
  */
 class SCP extends SSH2
 {
