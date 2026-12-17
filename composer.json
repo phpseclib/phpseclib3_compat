@@ -16,7 +16,7 @@
     "source": "https://github.com/phpseclib/phpseclib3_compat"
   },
   "provide": {
-    "phpseclib/phpseclib": "3.0.59"
+    "phpseclib/phpseclib": "3.0.9999"
   },
   "require": {
     "phpseclib/phpseclib": "^4.0"
