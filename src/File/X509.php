@@ -534,6 +534,9 @@ class X509
     public function loadX509(string|array $cert, int $mode = self::FORMAT_AUTO_DETECT): bool|array
     {
         if (is_array($cert)) {
+            if (!isset($cert['tbsCertificate'])) {
+                return false;
+            }
             unset($this->currentCert);
             unset($this->currentKeyIdentifier);
             $this->dn = $cert['tbsCertificate']['subject'];
