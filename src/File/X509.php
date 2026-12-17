@@ -1274,6 +1274,83 @@ class X509
     }
 
     /**
+     * Returns a list of all CSR attributes in use
+     */
+    public function getAttributes(?array $csr = null): array
+    {
+        if (empty($csr)) {
+            $csr = $this->currentCert;
+        }
+
+        $attributes = Arrays::subArray($csr, 'certificationRequestInfo/attributes');
+        $attrs = [];
+
+        if (is_array($attributes)) {
+            foreach ($attributes as $attribute) {
+                $attrs[] = $attribute['type'];
+            }
+        }
+
+        return $attrs;
+    }
+
+    /**
+     * Remove a CSR attribute.
+     */
+    public function removeAttribute(string $id, int $disposition = self::ATTR_ALL): bool
+    {
+        $attributes = &Arrays::subArray($this->currentCert, 'certificationRequestInfo/attributes');
+
+        if (!is_array($attributes)) {
+            return false;
+        }
+
+        $result = false;
+        foreach ($attributes as $key => $attribute) {
+            if ($attribute['type'] == $id) {
+                $n = count($attribute['value']);
+                switch (true) {
+                    case $disposition == self::ATTR_APPEND:
+                    case $disposition == self::ATTR_REPLACE:
+                        return false;
+                    case $disposition >= $n:
+                        $disposition -= $n;
+                        break;
+                    case $disposition == self::ATTR_ALL:
+                    case $n == 1:
+                        unset($attributes[$key]);
+                        $result = true;
+                        break;
+                    default:
+                        unset($attributes[$key]['value'][$disposition]);
+                        $attributes[$key]['value'] = array_values($attributes[$key]['value']);
+                        $result = true;
+                        break;
+                }
+                if ($result && $disposition != self::ATTR_ALL) {
+                    break;
+                }
+            }
+        }
+
+        $attributes = array_values($attributes);
+        return $result;
+    }
+
+    /**
+     * Returns the extensions requested by a CSR, or false if there aren't any
+     */
+    public function getRequestedCertificateExtensions(?array $csr = null): array|false
+    {
+        $requestedExtensions = $this->getAttribute('pkcs-9-at-extensionRequest', self::ATTR_ALL, $csr);
+        if ($requestedExtensions === false) {
+            return false;
+        }
+
+        return $requestedExtensions[0];
+    }
+
+    /**
      * Remove a certificate, CSR or CRL Extension
      */
     public function removeExtension(string $id): bool
@@ -1300,9 +1377,9 @@ class X509
             }
         }
 
-        //return array_values($extensions);
+        $extensions = array_values($extensions);
 
-        return true;
+        return $result;
     }
 
     /**
@@ -2256,7 +2333,7 @@ class X509
      *
      * Returns the extension if it exists and false if not
      */
-    public function getRevokedCertificateExtension(string $serial, string $id, ?array $crl = null): string|false
+    public function getRevokedCertificateExtension(string|BigInteger $serial, string $id, ?array $crl = null): string|array|bool
     {
         if (!isset($crl)) {
             $crl = $this->currentCert;
@@ -2265,6 +2342,110 @@ class X509
         if (is_array($rclist = Arrays::subArray($crl, 'tbsCertList/revokedCertificates'))) {
             if (($i = $this->revokedCertificate($rclist, $serial)) !== false) {
                 return $this->getExtension($id, $crl, "tbsCertList/revokedCertificates/$i/crlEntryExtensions");
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Get a revoked certificate's entry from the CRL
+     *
+     * Returns the entry if the certificate is revoked and false if not
+     */
+    public function getRevoked(string|BigInteger $serial): array|false
+    {
+        if (is_array($rclist = Arrays::subArray($this->currentCert, 'tbsCertList/revokedCertificates'))) {
+            if (($i = $this->revokedCertificate($rclist, $serial)) !== false) {
+                return $rclist[$i];
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * List the serial numbers of the revoked certificates
+     */
+    public function listRevoked(?array $crl = null): array|false
+    {
+        if (!isset($crl)) {
+            $crl = $this->currentCert;
+        }
+
+        if (!isset($crl['tbsCertList'])) {
+            return false;
+        }
+
+        $result = [];
+
+        if (is_array($rclist = Arrays::subArray($crl, 'tbsCertList/revokedCertificates'))) {
+            foreach ($rclist as $rc) {
+                $result[] = $rc['userCertificate']->toString();
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Unrevoke a certificate.
+     */
+    public function unrevoke(string|BigInteger $serial): bool
+    {
+        if (is_array($rclist = &Arrays::subArray($this->currentCert, 'tbsCertList/revokedCertificates'))) {
+            if (($i = $this->revokedCertificate($rclist, $serial)) !== false) {
+                unset($rclist[$i]);
+                $rclist = array_values($rclist);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns a list of all extensions in use for a given revoked certificate
+     */
+    public function getRevokedCertificateExtensions(string|BigInteger $serial, ?array $crl = null): array|false
+    {
+        if (!isset($crl)) {
+            $crl = $this->currentCert;
+        }
+
+        if (is_array($rclist = Arrays::subArray($crl, 'tbsCertList/revokedCertificates'))) {
+            if (($i = $this->revokedCertificate($rclist, $serial)) !== false) {
+                return $this->getExtensions($crl, "tbsCertList/revokedCertificates/$i/crlEntryExtensions");
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Set a Revoked Certificate Extension
+     */
+    public function setRevokedCertificateExtension(string|BigInteger $serial, string $id, array|string|int $value, bool $critical = false, bool $replace = true): bool
+    {
+        if (isset($this->currentCert['tbsCertList'])) {
+            if (is_array($rclist = &Arrays::subArray($this->currentCert, 'tbsCertList/revokedCertificates', true))) {
+                if (($i = $this->revokedCertificate($rclist, $serial, true)) !== false) {
+                    return $this->setExtensionHelper($id, $value, $critical, $replace, "tbsCertList/revokedCertificates/$i/crlEntryExtensions");
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Remove a Revoked Certificate Extension
+     */
+    public function removeRevokedCertificateExtension(string|BigInteger $serial, string $id): bool
+    {
+        if (is_array($rclist = &Arrays::subArray($this->currentCert, 'tbsCertList/revokedCertificates'))) {
+            if (($i = $this->revokedCertificate($rclist, $serial)) !== false) {
+                return $this->removeExtensionHelper($id, "tbsCertList/revokedCertificates/$i/crlEntryExtensions");
             }
         }
 
