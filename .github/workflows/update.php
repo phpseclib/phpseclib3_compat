@@ -26,3 +26,5 @@ replaceFileContents('tests/Unit/Crypt/RSA/LoadKeyTest.php', '~ public function t
 // these expect the exceptions phpseclib 3 threw, which phpseclib3_compat doesn't always throw. phpseclib 4 has the same tests
 replaceFileContents('tests/Unit/Crypt/RSA/LoadKeyTest.php', '~ public function testPublicExponentLargerThanModulus~', ' private function skiptestPublicExponentLargerThanModulus');
 replaceFileContents('tests/Unit/Net/SSH2UnitTest.php', '~ public function testLotsOfLinesBeforeIdentificationString~', ' private function skiptestLotsOfLinesBeforeIdentificationString');
+// this checks the exception message, which differs in phpseclib 4. phpseclib 4 has the same test
+replaceFileContents('tests/Unit/Crypt/AES/TestCase.php', '~ public function testPoly1305WithoutKey~', ' private function skiptestPoly1305WithoutKey');
