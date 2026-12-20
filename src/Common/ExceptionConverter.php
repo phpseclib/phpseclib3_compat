@@ -26,6 +26,7 @@ use phpseclib3\Exception\{
 use phpseclib4\Exception\{
     BadMethodCallException,
     BaseException,
+    ConnectionClosedException,
     InvalidArgumentException,
     InvalidModeException,
     InvalidStateException,
@@ -71,7 +72,15 @@ abstract class ExceptionConverter
             $e instanceof LengthException, $e instanceof KeyConstraintException => new \LengthException($message, 0, $e),
             // phpseclib 3 throws NoKeyLoadedException when a key is encrypted and no password is given
             $e instanceof PasswordNeededException => new NoKeyLoadedException($message, 0, $e),
-            $e instanceof ResourceLimitException => new \OutOfBoundsException($message, 0, $e),
+            // phpseclib 3 threw a variety of exceptions where phpseclib 4 throws ResourceLimitException. the ones not listed
+            // here were \RuntimeException's in phpseclib 3, which ResourceLimitException extends, so they're passed through
+            $e instanceof ResourceLimitException && $class === 'phpseclib4\Math\BinaryField' => new \OutOfBoundsException($message, 0, $e),
+            // eg. too much data being received before the SSH identification string or SSH_MSG_KEXINIT
+            $e instanceof ResourceLimitException && $class === 'phpseclib4\Net\SSH2' && in_array($function, ['connect', 'key_exchange'], true) =>
+                new \UnexpectedValueException($message, 0, $e),
+            // eg. a decompressed packet being too large
+            $e instanceof ResourceLimitException && $class === 'phpseclib4\Net\SSH2' && $function === 'get_binary_packet' =>
+                new ConnectionClosedException($message, 0, $e),
             $e instanceof ServiceUnavailableException => new UnableToConnectException($message, 0, $e),
             // UnexpectedValueException is matched exactly, not with instanceof, because some of its subclasses are
             // aliases of phpseclib 3 exceptions (eg. NoKeyLoadedException, BadDecryptionException) and need to be
