@@ -29,9 +29,15 @@ Signature validation is likewise done by phpseclib 4.0, so `validateSignature()`
 
 ## A note on Exceptions
 
-phpseclib3_compat throws phpseclib 4.0's exceptions. Where phpseclib 3.0 and phpseclib 4.0 have an exception with the same name (eg. `NoKeyLoadedException` and `TimeoutException`), the phpseclib 3.0 exception is an alias of the phpseclib 4.0 one, so `catch (\phpseclib3\Exception\NoKeyLoadedException $e)` still works.
+phpseclib 4.0 overhauled its exceptions, so phpseclib3_compat translates them back to phpseclib 3.0's as best it can:
 
-Other exceptions might not be the same as the ones phpseclib 3.0 threw. All of them extend `\RuntimeException`, as all of phpseclib 3.0's did, but if your code catches more specific exceptions, like `\LengthException` or `\UnexpectedValueException`, it might not catch what it used to.
+- **Exceptions with the same name in both versions** (eg. `NoKeyLoadedException` and `TimeoutException`) are aliases. `\phpseclib3\Exception\NoKeyLoadedException` is `\phpseclib4\Exception\NoKeyLoadedException`, so `catch (\phpseclib3\Exception\NoKeyLoadedException $e)` still works.
+- **Most other exceptions** are converted to their closest phpseclib 3.0 equivalent. For example, phpseclib 4.0 throws `PasswordNeededException` when a key is encrypted and no password is provided. phpseclib3_compat converts that to `NoKeyLoadedException`, which is what phpseclib 3.0 throws. The original exception is available via `$e->getPrevious()`.
+- **Exceptions with no close equivalent** are passed through as is. These all extend `\RuntimeException`.
+
+The closest equivalent isn't always the exact exception that phpseclib 3.0 would have thrown. If your code catches specific exceptions, like `\LengthException` or `\UnexpectedValueException`, it might not catch everything that it used to. Exception messages might be different, as well.
+
+If you want to catch everything, catch `\Exception`. As with phpseclib 3.0, `catch (\RuntimeException $e)` isn't enough, because some of the exceptions that can be thrown (eg. `\LengthException`, `\InvalidArgumentException` and `\BadMethodCallException`) extend `\LogicException` instead.
 
 ## Installation
 
